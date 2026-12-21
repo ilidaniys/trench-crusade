@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Trench Crusade — прототип карты</title>
+    <style>
+      html, body { margin: 0; height: 100%; overflow: hidden; background: #1b2a33; font-family: system-ui, sans-serif; }
+      canvas { display: block; width: 100vw; height: 100vh; cursor: grab; }
+      canvas:active { cursor: grabbing; }
+      #panel {
+        position: absolute; top: 12px; left: 12px; min-width: 200px;
+        padding: 10px 12px; border-radius: 6px;
+        background: rgba(20, 24, 28, 0.85); color: #e6e1d6; font-size: 13px; line-height: 1.5;
+        pointer-events: none; white-space: pre-line;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="map"></canvas>
+    <div id="panel"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

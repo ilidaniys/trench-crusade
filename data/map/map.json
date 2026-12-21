@@ -1,0 +1,8 @@
+{
+  "bounds": { "west": -11, "east": 50, "south": 22, "north": 59 },
+  "baseWidth": 1600,
+  "provinceSpacing": 40,
+  "jitter": 0.35,
+  "seed": 1,
+  "detailZoom": 1.6
+}
