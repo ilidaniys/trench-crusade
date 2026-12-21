@@ -1,0 +1,9 @@
+{
+  "id": "example-unit",
+  "name": "Пример юнита",
+  "faction": "example-faction",
+  "role": "infantry",
+  "stats": {},
+  "abilities": [],
+  "notes": "Заготовка. Поля stats определяются механикой боя."
+}
