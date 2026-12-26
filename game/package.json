@@ -7,6 +7,8 @@
     "build": "tsc --noEmit && vite build",
     "gen:map": "tsx scripts/generate-provinces.ts",
     "gen:owners": "tsx scripts/assign-owners.ts",
+    "gen:land": "tsx scripts/generate-land.ts",
+    "sim": "tsx scripts/simulate.ts",
     "preview:png": "tsx scripts/preview.ts"
   },
   "dependencies": {

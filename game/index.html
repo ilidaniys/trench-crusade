@@ -3,22 +3,38 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Прототип карты</title>
+    <title>Округа — прототип</title>
+    <link rel="icon" href="data:," />
     <style>
-      html, body { margin: 0; height: 100%; overflow: hidden; background: #1b2a33; font-family: system-ui, sans-serif; }
+      html, body { margin: 0; height: 100%; overflow: hidden; background: #22343f; color: #ece5d3; font: 14px/1.45 system-ui, sans-serif; }
       canvas { display: block; width: 100vw; height: 100vh; cursor: grab; }
       canvas:active { cursor: grabbing; }
-      #panel {
-        position: absolute; top: 12px; left: 12px; min-width: 200px;
-        padding: 10px 12px; border-radius: 6px;
-        background: rgba(20, 24, 28, 0.85); color: #e6e1d6; font-size: 13px; line-height: 1.5;
-        pointer-events: none; white-space: pre-line;
-      }
+      .box { position: absolute; background: rgba(22, 27, 31, 0.93); border: 1px solid #46514f; border-radius: 6px; }
+      #top { top: 12px; left: 12px; right: 12px; padding: 8px 12px; display: flex; flex-wrap: wrap; gap: 6px 20px; align-items: center; }
+      #stats { display: flex; flex-wrap: wrap; gap: 4px 18px; flex: 1; }
+      #side { top: 72px; right: 12px; width: 320px; max-height: calc(100vh - 100px); overflow: auto; padding: 12px 14px; box-sizing: border-box; }
+      #log { left: 12px; bottom: 12px; width: 330px; padding: 8px 12px; font-size: 13px; color: #c3bca9; }
+      #event { left: 50%; top: 50%; transform: translate(-50%, -50%); width: 420px; max-width: calc(100vw - 40px); padding: 18px 20px; box-sizing: border-box; border-color: #d9b25f; }
+      [hidden] { display: none !important; }
+      h2 { margin: 0 0 6px; font: 600 19px Georgia, serif; }
+      h3 { margin: 14px 0 6px; font-size: 13px; color: #d9b25f; font-weight: 600; }
+      p { margin: 4px 0; }
+      .dim { color: #a9a493; font-size: 13px; }
+      button { font: inherit; color: inherit; background: #34403f; border: 1px solid #56625f; border-radius: 4px; padding: 6px 10px; cursor: pointer; }
+      button:hover:not(:disabled) { background: #43514f; }
+      button:focus-visible { outline: 2px solid #d9b25f; }
+      button:disabled { opacity: 0.55; cursor: default; }
+      button.on { background: #d9b25f; color: #1c2124; }
+      .act { display: block; width: 100%; text-align: left; margin: 6px 0; }
+      .act small { display: block; color: #bdb6a3; }
     </style>
   </head>
   <body>
     <canvas id="map"></canvas>
-    <div id="panel"></div>
+    <div id="top" class="box"><div id="stats"></div><div id="speed"></div></div>
+    <div id="side" class="box"></div>
+    <div id="log" class="box" hidden></div>
+    <div id="event" class="box" role="dialog" aria-label="Требование конгломерата" hidden></div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

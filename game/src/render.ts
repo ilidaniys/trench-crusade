@@ -66,6 +66,8 @@ export function drawMap(
   labels: Label[],
   view: View,
   ui: UiState,
+  /** Слой между картой и названиями стран. */
+  overlay?: () => void,
 ): void {
   const { voronoi, delaunay, provinces } = map;
   const detailed = view.k >= map.config.detailZoom;
@@ -130,5 +132,7 @@ export function drawMap(
   ctx.lineWidth = 1.2 / view.k;
   ctx.stroke(landPath);
 
-  drawLabels(ctx, labels, view);
+  overlay?.();
+  // Вблизи важнее города, названия стран не мешают.
+  if (!overlay || !detailed) drawLabels(ctx, labels, view);
 }

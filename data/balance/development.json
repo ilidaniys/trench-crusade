@@ -1,0 +1,38 @@
+{
+  "startMoney": 50,
+  "levels": [
+    { "name": "Село", "startPop": 13, "startDev": 8, "popCap": 38, "tax": 0.014, "farmShare": 1 },
+    { "name": "Город", "startPop": 34, "startDev": 25, "popCap": 100, "tax": 0.034, "farmShare": 0.6 },
+    { "name": "Большой город", "startPop": 85, "startDev": 45, "popCap": 220, "tax": 0.055, "farmShare": 0.25 }
+  ],
+  "promotion": [
+    { "pop": 26, "dev": 35, "cost": 60 },
+    { "pop": 80, "dev": 70, "cost": 220 }
+  ],
+  "growth": 0.018,
+  "starvation": 0.03,
+  "devMax": 100,
+  "devTaxBonus": 0.02,
+  "devCapBonus": 0.004,
+  "invest": { "dev": 10, "baseCost": 8, "costPerDev": 0.5 },
+  "food": { "land": 30, "perWorker": 1.5, "perPerson": 1, "devBonus": 0.006, "importPrice": 0.04, "exportPrice": 0.012 },
+  "conglomerate": {
+    "cost": 150,
+    "roleCost": 70,
+    "voicePerRole": 0.7,
+    "voicePerShare": 3,
+    "maxVoice": 100,
+    "libertyIncomeLoss": 0.15,
+    "libertyGrowth": 0.15,
+    "suppressCostYears": 4,
+    "suppressDevLoss": 12,
+    "suppressVoice": 45
+  },
+  "roles": {
+    "port": { "name": "Порт", "needs": "coast", "perCorePop": 0.035, "hint": "Доход от населения ядра. Нужен берег." },
+    "manufactory": { "name": "Мануфактуры", "perCorePop": 0.025, "perMine": 0.02, "hint": "Доход от ядра, растёт с каждым рудником." },
+    "mine": { "name": "Рудники", "needs": "ore", "flat": 1.2, "hint": "Постоянный доход и сырьё мануфактурам. Нужна руда." },
+    "university": { "name": "Университет", "devPerYear": 0.5, "hint": "Каждый год развивает весь конгломерат." },
+    "grain": { "name": "Зерновая округа", "foodMultiplier": 1.9, "hint": "Почти вдвое больше еды с этой земли." }
+  }
+}
