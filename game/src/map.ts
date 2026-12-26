@@ -21,7 +21,30 @@ export interface Province {
   owner?: string;
 }
 
+export interface Country {
+  id: string;
+  name: string;
+  color: string;
+  /** Опорные города [долгота, широта], по которым раздаются провинции. */
+  anchors: [number, number][];
+}
+
+export interface World {
+  year: number;
+  maxDistanceKm: number;
+  countries: Country[];
+}
+
+export interface Label {
+  text: string;
+  x: number;
+  y: number;
+  /** Число провинций в самом крупном цельном куске страны. */
+  size: number;
+}
+
 export interface GameMap {
+  countries: Map<string, Country>;
   config: MapConfig;
   width: number;
   height: number;
@@ -71,11 +94,43 @@ export function makeProjection(config: MapConfig): { projection: GeoProjection; 
   return { projection, width: config.baseWidth, height };
 }
 
-export function buildMap(config: MapConfig, provinces: Province[]): GameMap {
+/** Место для названия страны: провинция, ближайшая к центру её самого крупного цельного куска. */
+export function countryLabels(map: GameMap): Label[] {
+  const { provinces, voronoi, projection, countries } = map;
+  const at = provinces.map((p) => projection([p.lon, p.lat])!);
+  const seen = new Set<number>();
+  const largest = new Map<string, number[]>();
+  for (let start = 0; start < provinces.length; start++) {
+    const owner = provinces[start].owner;
+    if (!owner || seen.has(start)) continue;
+    const part = [start];
+    seen.add(start);
+    for (let i = 0; i < part.length; i++) {
+      for (const n of voronoi.neighbors(part[i])) {
+        if (seen.has(n) || provinces[n].owner !== owner) continue;
+        seen.add(n);
+        part.push(n);
+      }
+    }
+    if (part.length > (largest.get(owner)?.length ?? 0)) largest.set(owner, part);
+  }
+  return [...largest]
+    .map(([owner, part]) => {
+      const cx = part.reduce((sum, i) => sum + at[i][0], 0) / part.length;
+      const cy = part.reduce((sum, i) => sum + at[i][1], 0) / part.length;
+      const distance = (i: number) => (at[i][0] - cx) ** 2 + (at[i][1] - cy) ** 2;
+      const center = part.reduce((a, b) => (distance(b) < distance(a) ? b : a));
+      return { text: countries.get(owner)?.name ?? owner, x: at[center][0], y: at[center][1], size: part.length };
+    })
+    .sort((a, b) => b.size - a.size);
+}
+
+export function buildMap(config: MapConfig, provinces: Province[], world: World): GameMap {
+  const countries = new Map(world.countries.map((c) => [c.id, c]));
   const land = loadLand(config);
   const { projection, width, height } = makeProjection(config);
   const points = provinces.map((p) => projection([p.lon, p.lat]) as [number, number]);
   const delaunay = Delaunay.from(points);
   const voronoi = delaunay.voronoi([0, 0, width, height]);
-  return { config, width, height, projection, land, provinces, delaunay, voronoi };
+  return { countries, config, width, height, projection, land, provinces, delaunay, voronoi };
 }

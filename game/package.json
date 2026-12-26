@@ -6,6 +6,7 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "gen:map": "tsx scripts/generate-provinces.ts",
+    "gen:owners": "tsx scripts/assign-owners.ts",
     "preview:png": "tsx scripts/preview.ts"
   },
   "dependencies": {

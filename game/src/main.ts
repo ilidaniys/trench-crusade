@@ -3,14 +3,18 @@ import { select } from "d3-selection";
 import { zoom, zoomIdentity, type ZoomTransform } from "d3-zoom";
 import mapConfig from "../../data/map/map.json";
 import provinceData from "../../data/map/provinces.json";
-import { buildMap, type MapConfig, type Province } from "./map";
+import worldData from "../../data/map/countries.json";
+import { buildMap, countryLabels, type MapConfig, type Province, type World } from "./map";
 import { drawMap, type UiState } from "./render";
 
 const canvas = document.getElementById("map") as HTMLCanvasElement;
 const panel = document.getElementById("panel") as HTMLDivElement;
 const ctx = canvas.getContext("2d")!;
 
-const map = buildMap(mapConfig as MapConfig, provinceData as Province[]);
+const map = buildMap(mapConfig as MapConfig, provinceData as Province[], worldData as unknown as World);
+const labels = countryLabels(map);
+const owned = new Map<string, number>();
+for (const { owner } of map.provinces) if (owner) owned.set(owner, (owned.get(owner) ?? 0) + 1);
 
 const landPath = new Path2D();
 geoPath(map.projection, landPath as unknown as CanvasRenderingContext2D)(map.land);
@@ -28,6 +32,7 @@ function draw(): void {
     ctx,
     map,
     landPath,
+    labels,
     {
       k: transform.k,
       x: transform.x,
@@ -66,7 +71,7 @@ function landNeighbors(index: number): number {
 
 function renderPanel(): void {
   const level = transform.k >= map.config.detailZoom ? "провинции" : "общий вид";
-  const lines = [`Провинций: ${map.provinces.length}`, `Масштаб: ${transform.k.toFixed(2)} (${level})`];
+  const lines = [`${worldData.year} год, государств: ${owned.size}`, `Провинций: ${map.provinces.length}`, `Масштаб: ${transform.k.toFixed(2)} (${level})`];
   const index = ui.selected ?? ui.hover;
   if (index !== null) {
     const p = map.provinces[index];
@@ -74,7 +79,9 @@ function renderPanel(): void {
       "",
       `${p.id}${ui.selected === index ? " (выбрана)" : ""}`,
       `${p.lat.toFixed(2)}° с. ш., ${p.lon.toFixed(2)}° в. д.`,
-      `Владелец: ${p.owner ?? "нет"}`,
+      p.owner
+        ? `${map.countries.get(p.owner)?.name ?? p.owner} (провинций: ${owned.get(p.owner)})`
+        : "Ничья земля",
       `Соседей по суше: ${landNeighbors(index)}`,
     );
   }

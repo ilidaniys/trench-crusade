@@ -1,4 +1,4 @@
-import type { GameMap } from "./map";
+import type { GameMap, Label } from "./map";
 
 export interface View {
   /** Масштаб и сдвиг в CSS-пикселях. */
@@ -28,17 +28,42 @@ function hash(text: string): number {
 }
 
 /** Цвет провинции: по владельцу, если он задан, иначе нейтральная суша с лёгким разбросом. */
-function provinceColor(id: string, owner: string | undefined, detailed: boolean): string {
-  if (owner) return `hsl(${hash(owner) % 360} 35% 42%)`;
+function provinceColor(map: GameMap, id: string, owner: string | undefined, detailed: boolean): string {
+  if (owner) return map.countries.get(owner)?.color ?? LAND;
   if (!detailed) return LAND;
   const shift = (hash(id) % 9) - 4;
   return `hsl(46 16% ${48 + shift}%)`;
+}
+
+/** Названия стран: крупные первыми, наезжающие друг на друга пропускаются. */
+function drawLabels(ctx: CanvasRenderingContext2D, labels: Label[], view: View): void {
+  ctx.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.lineJoin = "round";
+  const placed: [number, number, number, number][] = [];
+  for (const label of labels) {
+    const size = Math.min(26, 8 + Math.sqrt(label.size) * 1.6 * Math.sqrt(view.k));
+    ctx.font = `600 ${size}px Georgia, "DejaVu Serif", serif`;
+    const half = ctx.measureText(label.text).width / 2 + 3;
+    const x = label.x * view.k + view.x;
+    const y = label.y * view.k + view.y;
+    const box: [number, number, number, number] = [x - half, y - size * 0.6, x + half, y + size * 0.6];
+    if (placed.some((b) => box[0] < b[2] && box[2] > b[0] && box[1] < b[3] && box[3] > b[1])) continue;
+    placed.push(box);
+    ctx.strokeStyle = "rgba(20, 24, 28, 0.75)";
+    ctx.lineWidth = 3;
+    ctx.strokeText(label.text, x, y);
+    ctx.fillStyle = "#f3ecdb";
+    ctx.fillText(label.text, x, y);
+  }
 }
 
 export function drawMap(
   ctx: CanvasRenderingContext2D,
   map: GameMap,
   landPath: Path2D,
+  labels: Label[],
   view: View,
   ui: UiState,
 ): void {
@@ -57,7 +82,7 @@ export function drawMap(
   for (let i = 0; i < provinces.length; i++) {
     ctx.beginPath();
     voronoi.renderCell(i, ctx);
-    ctx.fillStyle = provinceColor(provinces[i].id, provinces[i].owner, detailed);
+    ctx.fillStyle = provinceColor(map, provinces[i].id, provinces[i].owner, detailed);
     ctx.fill();
   }
 
@@ -104,4 +129,6 @@ export function drawMap(
   ctx.strokeStyle = COAST;
   ctx.lineWidth = 1.2 / view.k;
   ctx.stroke(landPath);
+
+  drawLabels(ctx, labels, view);
 }
